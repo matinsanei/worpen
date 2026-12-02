@@ -10,13 +10,15 @@
 
 Worpen sits between autonomous AI agents (Claude, Cursor, OpenAI Agents, custom harnesses) and your enterprise systems. Instead of handing an LLM raw API credentials and database access, you give it policy-governed tools that execute multi-step workflows deterministically in milliseconds.
 
+For full guides and references, see the [Documentation Portal](docs/README.md).
+
 ---
 
 ## Why Worpen?
 
 Every MCP server today is an isolated island: one talks to PostgreSQL, one sends emails, one touches Stripe. To accomplish a business task (*"Issue refund for order #1042 and notify the customer"*), an LLM must orchestrate 5+ tool calls itself—burning context window tokens, multiplying latency, and seeing plaintext credentials at every hop.
 
-```
+```text
 BEFORE: Unsandboxed LLM Round-Trips (High Risk)
   LLM ──(sees raw password)──► Database Lookup
   LLM ──(manual math)────────► Calculate Net Refund
@@ -41,18 +43,15 @@ AFTER: Worpen Action Plane (Enterprise Safe)
 ### 1. Build and Run
 
 ```bash
-# Build binary
 cd backend && cargo build --release --bin worpen
 cd ..
 
-# Verify environment diagnostics
 ./backend/target/release/worpen doctor
 ```
 
 ### 2. Scaffold a Project
 
 ```bash
-# Initialize project with production starter templates
 ./backend/target/release/worpen init my-action-plane
 cd my-action-plane
 ```
@@ -62,26 +61,20 @@ cd my-action-plane
 Worpen comes with a production refund workflow (`workflows/refund.yaml`) featuring a human approval gate:
 
 ```bash
-# Start the runtime
 worpen serve &
 
-# 1. Register the workflow
 worpen workflow register --file workflows/refund.yaml
 
-# 2. Agent triggers the refund ($75.00) — automatically pauses at approval gate!
 worpen workflow run --name refund --payload '{"customer_id": "cust_99", "amount": 75.0, "reason": "Damaged goods"}'
 # => Status: WaitingForApproval | Run ID: 4f1a2b...
 
-# 3. List runs waiting for human operator review
 worpen workflow pending
 
-# 4. Human approves the run from CLI
 worpen workflow approve --run-id 4f1a2b... --approver "sarah_manager" --reason "Confirmed receipt of damaged item"
 # => Status: Completed | Result: {"refund_status": "approved_and_processed", "amount": 75.0}
 
-# 5. Provably verify the cryptographic audit trail
 worpen audit verify
-# => ✓ Cryptographic Audit Trail Valid: 3 entries verified. Genesis: 00000000...
+# => Cryptographic Audit Trail Valid: 3 entries verified. Genesis: 00000000...
 ```
 
 ---
@@ -127,10 +120,10 @@ flowchart TD
 | **Credentials** | `{{secret:name}}` Late-Binding & Multi-Encoding Redaction | Secrets are never registered in symbol tables or memory visible to agents. Automatically redacted to `[REDACTED]` across raw plaintext, Base64, Hexadecimal, and URL percent-encoding. |
 | **Network & SSRF** | Deny-by-Default, Pre-Flight DNS & Socket IP Pinning | Deny-by-default (`allow_net: false`). Empty allowlist rejects all outbound traffic. Blocks private RFC 1918 IPs, loopback (`127.0.0.1`), cloud metadata (`169.254.169.254`), CGNAT, and IPv4-mapped IPv6 with pinned outbound sockets. |
 | **Database** | Tokenized Sanitization, Table Allowlist & SQLite `PRAGMA query_only` | Sanitizes comments and strings; denies all DDL/DML mutations across the token stream (blocking CTE & subquery bypasses). Enforces multi-table comma joins allowlists and activates SQLite C-engine `PRAGMA query_only = ON;`. |
-| **Approvals** | Dedicated Operator Channel & Anti-Self-Approval | Approval gates can NEVER be approved via agent MCP tools (`APPROVAL_CHANNEL_SEPARATION`). Approvals strictly require operator CLI (`worpen workflow approve`) or authenticated management REST endpoints. Initiators are strictly forbidden from self-approving runs. |
+| **Approvals** | Dedicated Operator Channel & Anti-Self-Approval | Approval gates can never be approved via agent MCP tools (`APPROVAL_CHANNEL_SEPARATION`). Approvals strictly require operator CLI (`worpen workflow approve`) or authenticated management REST endpoints. Initiators are forbidden from self-approving runs. |
 | **Audit Log** | HMAC-SHA256 Keyed Cryptographic Chaining | Every action links cryptographically to the previous entry hash and is signed with a secret HMAC key (`WORPEN_AUDIT_KEY`). Verifiably tamper-evident against unauthorized log tampering, truncation, or recomputation. |
 
-For detailed architectural analysis, read our formal [Threat Model (THREAT_MODEL.md)](THREAT_MODEL.md).
+For detailed architectural analysis, read the [Threat Model](THREAT_MODEL.md).
 
 ---
 
@@ -263,8 +256,6 @@ worpen audit export --format cef # Export audit trail in CEF, JSONL, or OTel
 
 ## Docker Deployment
 
-A hardened multi-stage Dockerfile is included:
-
 ```bash
 docker build -t worpen:latest .
 docker run -p 3000:3000 -v $(pwd)/data:/data -v $(pwd)/secrets:/secrets:ro worpen:latest
@@ -274,19 +265,20 @@ docker run -p 3000:3000 -v $(pwd)/data:/data -v $(pwd)/secrets:/secrets:ro worpe
 
 ## Verifiable Benchmarks
 
-All benchmark figures in this repository are derived from reproducible Criterion harnesses located in `backend/crates/core/benches/`.
+All benchmark figures in this repository are derived from reproducible Criterion harnesses located in `backend/crates/core/benches/`:
 
 ```bash
 cd backend
 cargo bench --bench comprehensive_benchmark
 ```
 
-*Worpen avoids publishing synthetic cross-language comparisons against unoptimized mock servers. Performance claims are backed strictly by in-repo benchmarks on standard hardware.*
-
 ---
 
-## Contributing & Security
+## Documentation & Governance
 
-- **Vulnerability Disclosure:** Please review our [Security Policy (SECURITY.md)](SECURITY.md). Never open public issues for security vulnerabilities.
-- **Architecture Decisions:** Read our architectural decision log in [DECISIONS.md](DECISIONS.md).
-- **License:** [MIT](LICENSE) © Matin Sanei
+- [Documentation Portal](docs/README.md) — Guides, YAML specification, logic engine, and operations
+- [Threat Model](THREAT_MODEL.md) — Formal STRIDE security analysis
+- [Architecture Decisions](DECISIONS.md) — Architectural Decision Records (ADR)
+- [Security Policy](SECURITY.md) — Vulnerability disclosure process
+- [Contributing Guide](CONTRIBUTING.md) — Development setup and PR checklist
+- [License](LICENSE) — MIT License © Matin Sanei
