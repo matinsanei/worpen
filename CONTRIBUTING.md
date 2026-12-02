@@ -1,11 +1,10 @@
-# 🤝 Contributing to WORPEN
+# Contributing to Worpen
 
-Thank you for your interest in contributing to **WORPEN**! This project is built with passion and we welcome contributions from the community.
+Thank you for contributing to **Worpen**. This guide covers local development setup, coding standards, and the pull request workflow.
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
 - [Development Setup](#development-setup)
 - [Making Changes](#making-changes)
 - [Pull Request Process](#pull-request-process)
@@ -13,194 +12,91 @@ Thank you for your interest in contributing to **WORPEN**! This project is built
 
 ---
 
-## 🌟 Code of Conduct
+## Code of Conduct
 
-- **Be Respectful**: Treat everyone with respect and kindness
-- **Be Constructive**: Provide helpful feedback and suggestions
-- **Be Professional**: Keep discussions focused on technical matters
-- **Give Credit**: Always acknowledge contributions and sources
+- Keep discussions focused on technical substance and reproducibility.
+- Provide constructive, actionable feedback on code reviews.
+- Credit upstream authors and references accurately.
 
 ---
 
-## 🚀 Getting Started
+## Development Setup
 
 ### Prerequisites
 
-- **Rust 1.75+**: [Install Rust](https://rustup.rs/)
+- **Rust 1.80+**: [Install Rust](https://rustup.rs/)
 - **Git**: [Install Git](https://git-scm.com/)
-- **Python 3.8+**: For running test scripts (optional)
 
 ### Fork and Clone
 
 ```bash
-# Fork the repository on GitHub
-# Then clone your fork
 git clone https://github.com/YOUR_USERNAME/worpen.git
 cd worpen
-
-# Add upstream remote
 git remote add upstream https://github.com/matinsanei/worpen.git
 ```
 
----
-
-## 💻 Development Setup
-
-### 1. Build the Project
+### Build and Test
 
 ```bash
 cd backend
 cargo build
-```
-
-### 2. Run Tests
-
-```bash
-# Run Rust tests
 cargo test --all-features
-
-# Run clippy
 cargo clippy --all-targets --all-features -- -D warnings
-
-# Run Python integration tests (optional)
-cd ..
-python tests/test_all_yaml.py
+cargo fmt --all -- --check
 ```
 
-### 3. Start Development Server
+### Start Development Server
 
 ```bash
 cd backend
-cargo run
+cargo run --bin worpen -- serve
 ```
-
-Server starts at: `http://127.0.0.1:3000`
 
 ---
 
-## 🔧 Making Changes
+## Making Changes
 
-### 1. Create a Branch
+### Branching
 
 ```bash
-git checkout -b feature/your-feature-name
+git checkout -b feat/your-feature-name
 # or
-git checkout -b fix/bug-description
+git checkout -b fix/issue-description
 ```
 
-### 2. Code Style Guidelines
+### Guidelines
 
-#### Rust Code
-- Follow [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/)
-- Run `cargo fmt` before committing
-- Ensure `cargo clippy` passes with no warnings
-- Add tests for new functionality
-
-#### Documentation
-- Update README.md if adding new features
-- Add examples in `documentation/` folder
-- Include inline comments for complex logic
-
-### 3. Commit Messages
-
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-```bash
-feat: Add new YAML operation for loops
-fix: Resolve variable scoping issue
-docs: Update installation guide
-test: Add integration tests for helpers
-refactor: Simplify expression parser
-```
+- **Rust Code:** Follow the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/), keep `cargo fmt` clean, and pass `cargo clippy -- -D warnings`.
+- **Documentation:** All repository documentation must be written in clear English without emojis. Update [docs/README.md](docs/README.md) when adding new guides.
+- **Commit Messages:** Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`).
 
 ---
 
-## 📤 Pull Request Process
+## Pull Request Process
 
-### 1. Before Submitting
+### Pre-Submission Checklist
 
-- ✅ All tests pass (`cargo test --all-features`)
-- ✅ Clippy passes (`cargo clippy -- -D warnings`)
-- ✅ Code is formatted (`cargo fmt`)
-- ✅ Documentation is updated
-- ✅ Commit messages follow conventions
+- [ ] `cargo test --all-features` passes
+- [ ] `cargo clippy --all-targets -- -D warnings` passes with zero warnings
+- [ ] `cargo fmt --all -- --check` passes
+- [ ] Documentation under `docs/` is updated if behavior changed
+- [ ] No secrets, tokens, or `.env` files are staged
 
-### 2. Create Pull Request
+### Opening a PR
 
-1. Push your branch to your fork
-2. Go to [WORPEN Repository](https://github.com/matinsanei/worpen)
-3. Click "New Pull Request"
-4. Select your branch
-5. Fill in the PR template:
-
-```markdown
-## Description
-Brief description of changes
-
-## Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Documentation update
-- [ ] Performance improvement
-
-## Testing
-- [ ] All tests pass
-- [ ] Added new tests
-- [ ] Manual testing completed
-
-## Checklist
-- [ ] Code follows project style
-- [ ] Documentation updated
-- [ ] No breaking changes
-```
-
-### 3. Review Process
-
-- Maintainers will review your PR within 2-3 days
-- Address any feedback or requested changes
-- Once approved, your PR will be merged
+1. Push your branch to your fork.
+2. Open a Pull Request against `main` on [matinsanei/worpen](https://github.com/matinsanei/worpen).
+3. Describe the root cause, verification steps, and any breaking changes.
 
 ---
 
-## 🎯 Attribution
+## Attribution
 
-**IMPORTANT**: This project requires attribution in all uses.
-
-When contributing:
-- ✅ Your code becomes part of WORPEN
-- ✅ You retain copyright to your contributions
-- ✅ Your name will be added to contributors list
-- ✅ Attribution to **Matin Sanei** must be maintained in derivative works
-
-See [LICENSE](LICENSE) for full attribution requirements.
+Derivative works must preserve attribution to **Matin Sanei** in accordance with the [LICENSE](LICENSE) file.
 
 ---
 
-## 📞 Need Help?
+## Contact
 
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/matinsanei/worpen/discussions)
-- 🐛 **Bug Reports**: [GitHub Issues](https://github.com/matinsanei/worpen/issues)
-- 📧 **Email**: saneimatin33@gmail.com
-
----
-
-## 🙏 Thank You!
-
-Every contribution helps make WORPEN better. Whether it's:
-- 🐛 Reporting bugs
-- 💡 Suggesting features
-- 📝 Improving documentation
-- 💻 Writing code
-- ⭐ Starring the repo
-
-**Your support matters!** 🚀
-
----
-
-<div align="center">
-
-**Built with ❤️ by [Matin Sanei](https://github.com/matinsanei)**
-
-[⬆️ Back to Top](#-contributing-to-worpen)
-
-</div>
+- Issues: [GitHub Issues](https://github.com/matinsanei/worpen/issues)
+- Email: `saneimatin33@gmail.com`
